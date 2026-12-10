@@ -43,6 +43,7 @@ flask --app run.py seed-demo
 # Start the app on http://127.0.0.1:5000
 python run.py
 ```
+Link: http://127.0.0.1:5000
 
 To reset the demo, stop the server, delete `instance/deep_field_notes.sqlite`, and run
 `flask --app run.py seed-demo` again.
