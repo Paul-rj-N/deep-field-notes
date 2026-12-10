@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Editions &middot; {{ app_config.name }}{% endblock %}
+
+{% block content %}
+<section class="page-head compact">
+  <div class="page-head-copy">
+    <p class="eyebrow">Archive</p>
+    <h1>Every edition, one shelf.</h1>
+    <p class="lede">Draft, approved, and sent issues, newest first.</p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="{{ url_for('editions.create') }}">
+      <button class="btn btn-primary" type="submit">Fetch new edition</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  {% if editions %}
+  <div class="edition-list">
+    {% for edition in editions %}
+    <a class="edition-row" href="{{ url_for('editions.detail', edition_id=edition.id) }}">
+      <div class="edition-row-main">
+        <div class="edition-row-title">
+          {{ edition.title }}
+          {% if edition.is_demo %}<span class="badge badge-demo">Demo</span>{% endif %}
+        </div>
+        <div class="muted small">
+          {{ edition.created_at|datefmt }} &middot; {{ edition.selected_count }} selected of {{ edition.articles|length }} stories
+          {% if edition.sent_at %} &middot; sent {{ edition.sent_at|datefmt }}{% endif %}
+        </div>
+      </div>
+      <span class="badge badge-{{ edition.status }}">{{ status_labels[edition.status] }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-title">Nothing on the shelf yet.</p>
+    <p class="muted">Start with live feeds or a seeded demo edition.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

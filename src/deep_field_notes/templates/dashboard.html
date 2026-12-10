@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &middot; {{ app_config.name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="page-head-copy">
+    <p class="eyebrow">Editorial desk</p>
+    <h1>Space news, ready for a human yes.</h1>
+    <p class="lede">{{ app_config.description }}</p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="{{ url_for('editions.create') }}">
+      <button class="btn btn-primary" type="submit">
+        <span aria-hidden="true">&#10022;</span> Fetch this week's stories
+      </button>
+    </form>
+    {% if not has_demo %}
+    <form method="post" action="{{ url_for('main.demo_seed') }}">
+      <button class="btn btn-ghost" type="submit">Load demo data</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="stat-grid" aria-label="Overview">
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.editions }}</span>
+    <span class="stat-label">Editions</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.drafts }}</span>
+    <span class="stat-label">In draft</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.approved }}</span>
+    <span class="stat-label">Approved</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.sent }}</span>
+    <span class="stat-label">Sent</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.subscribers }}</span>
+    <span class="stat-label">Active subscribers</span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Recent editions</h2>
+      <p class="muted">Drafts, approvals, and sends live here.</p>
+    </div>
+    <a class="text-link" href="{{ url_for('editions.index') }}">View all &rarr;</a>
+  </div>
+
+  {% if editions %}
+  <div class="edition-list">
+    {% for edition in editions %}
+    <a class="edition-row" href="{{ url_for('editions.detail', edition_id=edition.id) }}">
+      <div class="edition-row-main">
+        <div class="edition-row-title">
+          {{ edition.title }}
+          {% if edition.is_demo %}<span class="badge badge-demo">Demo</span>{% endif %}
+        </div>
+        <div class="muted small">
+          {{ edition.created_at|datefmt }} &middot; {{ edition.selected_count }} selected of {{ edition.articles|length }} stories
+        </div>
+      </div>
+      <span class="badge badge-{{ edition.status }}">{{ status_labels[edition.status] }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-title">No editions yet.</p>
+    <p class="muted">Fetch live stories, or load the seeded demo to walk the full workflow in under a minute.</p>
+    <form method="post" action="{{ url_for('main.demo_seed') }}">
+      <button class="btn btn-ghost" type="submit">Load demo data</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+
+<section class="steps" aria-label="How it works">
+  <article class="step">
+    <span class="step-number">01</span>
+    <h3>Curate</h3>
+    <p>Pull a week of stories, tag them by topic, and keep the ten that matter.</p>
+  </article>
+  <article class="step">
+    <span class="step-number">02</span>
+    <h3>Explain</h3>
+    <p>Tighten summaries, add the human "why it matters" line, and check the glossary.</p>
+  </article>
+  <article class="step">
+    <span class="step-number">03</span>
+    <h3>Approve &amp; send</h3>
+    <p>Preview the exact email, approve it, then dry-run or deliver to subscribers.</p>
+  </article>
+</section>
+{% endblock %}

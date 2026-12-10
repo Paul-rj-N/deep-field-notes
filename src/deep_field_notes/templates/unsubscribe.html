@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Unsubscribe &middot; {{ app_config.name }}{% endblock %}
+
+{% block content %}
+<section class="center-card">
+  <div class="panel unsubscribe-card">
+    {% if state == 'unknown' %}
+      <p class="eyebrow">Link not recognised</p>
+      <h1>This unsubscribe link is not active.</h1>
+      <p class="muted">It may be a preview link, or the subscriber may have been removed. Nothing has changed.</p>
+      <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Back to {{ app_config.name }}</a>
+
+    {% elif state == 'preview' %}
+      <p class="eyebrow">Preview mode</p>
+      <h1>This is a preview, not a real subscription.</h1>
+      <p class="muted">Emails delivered to real subscribers carry a personal, one-click unsubscribe token. Nothing has changed.</p>
+      <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Back to {{ app_config.name }}</a>
+
+    {% elif state == 'done' %}
+      <p class="eyebrow">All done</p>
+      <h1>You are unsubscribed.</h1>
+      <p class="muted">{{ subscriber.email }} will not receive future editions. You can rejoin any time by asking the editor.</p>
+
+    {% elif state == 'already' %}
+      <p class="eyebrow">Already unsubscribed</p>
+      <h1>No change needed.</h1>
+      <p class="muted">{{ subscriber.email }} is already off the list.</p>
+
+    {% else %}
+      <p class="eyebrow">One click</p>
+      <h1>Unsubscribe from {{ app_config.name }}?</h1>
+      <p class="muted">This will stop future editions from going to <strong>{{ subscriber.email }}</strong>.</p>
+      <form method="post" action="{{ url_for('main.unsubscribe', token=subscriber.token) }}">
+        <button class="btn btn-primary" type="submit">Yes, unsubscribe me</button>
+        <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Keep me on the list</a>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

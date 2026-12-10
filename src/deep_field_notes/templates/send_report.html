@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Send report &middot; {{ edition.title }}{% endblock %}
+
+{% block content %}
+<div class="crumbs">
+  <a href="{{ url_for('editions.index') }}">Editions</a>
+  <span aria-hidden="true">/</span>
+  <a href="{{ url_for('editions.detail', edition_id=edition.id) }}">{{ edition.title }}</a>
+  <span aria-hidden="true">/</span>
+  <span>Send report</span>
+</div>
+
+<section class="page-head compact">
+  <div class="page-head-copy">
+    <p class="eyebrow">Delivery log</p>
+    <h1>Send report</h1>
+    <p class="lede">{{ edition.title }} &middot; <span class="badge badge-{{ edition.status }}">{{ status_labels[edition.status] }}</span></p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('editions.detail', edition_id=edition.id) }}">Back to edition</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div><h2>Attempts <span class="count">{{ sends|length }}</span></h2><p class="muted">Dry runs are recorded separately from real sends.</p></div>
+  </div>
+
+  {% if sends %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Recipient</th>
+          <th scope="col">Status</th>
+          <th scope="col">Mode</th>
+          <th scope="col">When</th>
+          <th scope="col">Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for send in sends %}
+        <tr>
+          <td>{{ send.subscriber.email if send.subscriber else "—" }}</td>
+          <td>
+            {% if send.status == 'sent' %}
+            <span class="badge badge-sent">Sent</span>
+            {% elif send.status == 'failed' %}
+            <span class="badge badge-failed">Failed</span>
+            {% elif send.status == 'dry_run' %}
+            <span class="badge badge-demo">Dry run</span>
+            {% else %}
+            <span class="badge">{{ send.status }}</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ 'Dry run' if send.dry_run else 'Live' }}</td>
+          <td class="muted">{{ send.sent_at|datefmt('%b %d, %Y %H:%M') }}</td>
+          <td class="muted small">{{ send.error or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-title">No delivery attempts yet.</p>
+    <p class="muted">Approve the edition, then run a dry run or send it for real.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

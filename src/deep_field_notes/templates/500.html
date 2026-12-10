@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error &middot; {{ app_config.name }}{% endblock %}
+{% block content %}
+<section class="center-card">
+  <div class="panel">
+    <p class="eyebrow">500</p>
+    <h1>Something went wrong on the ground.</h1>
+    <p class="muted">The database session was rolled back. Check the terminal for the traceback.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Back to the dashboard</a>
+  </div>
+</section>
+{% endblock %}

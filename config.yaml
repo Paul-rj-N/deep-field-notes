@@ -1,0 +1,35 @@
+app:
+  name: "Deep Field Notes"
+  tagline: "Space, explained for the rest of us."
+  description: "A weekly digest of spaceflight, astronomy, and astrophysics for curious people who do not have a PhD."
+  base_url: "http://127.0.0.1:5000"
+
+newsletter:
+  lookback_days: 7          # ignore stories older than this
+  max_candidates: 20        # candidates pulled per edition
+  default_selection: 10     # stories selected by default
+  summary_sentences: 3      # sentences per summary
+  topic_balance: true       # spread the default selection across topics
+  exclude_keywords: []      # extra words to drop, e.g. ["trailer", "gaming"]
+  exclude_url_parts: []     # extra URL fragments, e.g. ["/entertainment/"]
+
+hero:
+  feed_url: "https://www.nasa.gov/rss/dyn/lg_image_of_the_day.rss"
+  credit: "NASA"
+
+sources:
+  - name: "NASA"
+    url: "https://www.nasa.gov/feed/"
+    limit: 5
+  - name: "Space.com"
+    url: "https://www.space.com/feeds/all"
+    limit: 5
+  - name: "Universe Today"
+    url: "https://www.universetoday.com/feed/"
+    limit: 5
+  - name: "Phys.org Space News"
+    url: "https://phys.org/rss-feed/space-news/"
+    limit: 5
+  - name: "Astronomy Magazine"
+    url: "https://www.astronomy.com/feed/"
+    limit: 5

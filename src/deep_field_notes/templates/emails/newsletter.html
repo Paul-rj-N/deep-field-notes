@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>{{ edition.title }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#070b14;color:#111827;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    {{ preheader }}
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#070b14;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;background-color:#fbf8f2;border-radius:16px;overflow:hidden;border:1px solid #1e293b;">
+
+          <tr>
+            <td style="background-color:#0b1220;padding:34px 36px 30px 36px;">
+              <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#d6a84b;font-weight:700;margin-bottom:12px;">
+                {{ config.name }}
+              </div>
+              <h1 style="margin:0 0 10px 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;color:#fbf8f2;font-weight:600;">
+                {{ edition.title }}
+              </h1>
+              <p style="margin:0;font-size:13px;line-height:1.6;color:#94a3b8;">
+                {{ date_label }} &middot; {{ story_count }} {% if story_count == 1 %}story{% else %}stories{% endif %}
+              </p>
+              {% if subscriber and subscriber.name %}
+              <p style="margin:16px 0 0 0;font-size:15px;line-height:1.6;color:#e2e8f0;">Hello {{ subscriber.name }},</p>
+              {% endif %}
+              <p style="margin:12px 0 0 0;font-size:15px;line-height:1.65;color:#cbd5e1;">{{ config.tagline }}</p>
+            </td>
+          </tr>
+
+          {% if edition.hero_image_url %}
+          <tr>
+            <td style="padding:0;background-color:#0b1220;">
+              <a href="{{ edition.hero_link or edition.hero_image_url }}" style="display:block;">
+                <img src="{{ edition.hero_image_url }}" alt="{{ edition.hero_title or 'Image of the week' }}" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;">
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#0b1220;padding:12px 36px 18px 36px;">
+              <p style="margin:0;font-size:13px;line-height:1.5;color:#fbf8f2;font-weight:600;">{{ edition.hero_title }}</p>
+              {% if edition.hero_explanation %}
+              <p style="margin:6px 0 0 0;font-size:12px;line-height:1.6;color:#94a3b8;">{{ edition.hero_explanation }}</p>
+              {% endif %}
+              <p style="margin:8px 0 0 0;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;">Credit: {{ edition.hero_credit }}</p>
+            </td>
+          </tr>
+          {% endif %}
+
+          <tr>
+            <td style="padding:10px 36px 30px 36px;">
+              {% for slug, label, articles in sections %}
+              <h2 style="margin:30px 0 2px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#9a6a18;font-weight:700;">
+                {{ label }}
+              </h2>
+              <div style="height:2px;width:44px;background-color:#d6a84b;margin:8px 0 4px 0;"></div>
+
+              {% for article in articles %}
+              <div style="padding:18px 0;border-bottom:1px solid #e7dfd1;">
+                <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#8a7a62;font-weight:600;margin-bottom:6px;">
+                  {{ article.source }}{% if article.published_at %} &middot; {{ article.published_at|datefmt }}{% endif %}
+                </div>
+                <h3 style="margin:0 0 8px 0;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.35;font-weight:600;">
+                  <a href="{{ article.url }}" style="color:#0b1220;text-decoration:none;">{{ article.title }}</a>
+                </h3>
+                {% if article.summary %}
+                <p style="margin:0 0 12px 0;font-size:15px;line-height:1.7;color:#3f3a33;">{{ article.summary|glossify_email }}</p>
+                {% endif %}
+                {% if article.why_it_matters %}
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px 0;">
+                  <tr>
+                    <td style="background-color:#f3ecdd;border-left:3px solid #c8963e;padding:10px 14px;">
+                      <p style="margin:0;font-size:14px;line-height:1.6;color:#3f3a33;">
+                        <strong style="color:#0b1220;">Why it matters:</strong> {{ article.why_it_matters|glossify_email }}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+                {% endif %}
+                <a href="{{ article.url }}" style="font-size:12px;font-weight:700;letter-spacing:0.04em;color:#9a6a18;text-decoration:none;">Read the full story &rarr;</a>
+              </div>
+              {% endfor %}
+              {% endfor %}
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color:#0b1220;padding:28px 36px;border-top:1px solid #1e293b;">
+              <p style="margin:0 0 8px 0;font-size:12px;line-height:1.6;color:#94a3b8;">
+                You are receiving this because you subscribed to {{ config.name }}.
+              </p>
+              <p style="margin:0 0 8px 0;font-size:12px;line-height:1.6;color:#94a3b8;">
+                <a href="{{ unsubscribe_url }}" style="color:#d6a84b;text-decoration:underline;">Unsubscribe</a>
+              </p>
+              <p style="margin:12px 0 0 0;font-size:11px;line-height:1.5;color:#64748b;">
+                {{ config.name }} &middot; {{ config.tagline }} &middot; {{ date_label }}
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

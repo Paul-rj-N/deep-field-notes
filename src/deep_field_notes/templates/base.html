@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_config.name }}{% endblock %}</title>
+  <meta name="description" content="{{ app_config.description }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='vendor/htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark" aria-hidden="true">&#10022;</span>
+        <span class="brand-text">
+          <span class="brand-name">{{ app_config.name }}</span>
+          <span class="brand-tagline">{{ app_config.tagline }}</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'is-active' if request.endpoint == 'main.dashboard' }}">Dashboard</a>
+        <a href="{{ url_for('editions.index') }}" class="{{ 'is-active' if request.endpoint and request.endpoint.startswith('editions.') }}">Editions</a>
+        <a href="{{ url_for('subscribers.index') }}" class="{{ 'is-active' if request.endpoint and request.endpoint.startswith('subscribers.') }}">Subscribers</a>
+        <a href="{{ url_for('main.settings') }}" class="{{ 'is-active' if request.endpoint == 'main.settings' }}">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack shell">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}" role="status">
+        <span>{{ message }}</span>
+        <button type="button" class="flash-close" aria-label="Dismiss" data-dismiss-flash>&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main" class="shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer shell">
+    <p>{{ app_config.name }} &middot; a local portfolio project &middot; {{ current_year }}</p>
+    <p class="muted">Flask &middot; SQLite &middot; offline extractive summaries &middot; no paid APIs</p>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

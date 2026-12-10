@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Subscribers &middot; {{ app_config.name }}{% endblock %}
+
+{% block content %}
+<section class="page-head compact">
+  <div class="page-head-copy">
+    <p class="eyebrow">Audience</p>
+    <h1>Who gets the dispatch.</h1>
+    <p class="lede">Add people one at a time, or import a CSV with <code>email</code> and optional <code>name</code> columns.</p>
+  </div>
+</section>
+
+<div class="two-column">
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Add a subscriber</h2><p class="muted">No verification email, no public signup — this is an admin-managed list.</p></div>
+    </div>
+    <form method="post" action="{{ url_for('subscribers.add') }}" class="stack-form">
+      <div class="field">
+        <label for="subscriber-email">Email</label>
+        <input id="subscriber-email" type="email" name="email" placeholder="reader@example.com" required>
+      </div>
+      <div class="field">
+        <label for="subscriber-name">Name <span class="muted">(optional)</span></label>
+        <input id="subscriber-name" type="text" name="name" placeholder="Ada">
+      </div>
+      <button class="btn btn-primary" type="submit">Add subscriber</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Import CSV</h2><p class="muted">Header row optional. Duplicate emails are skipped.</p></div>
+    </div>
+    <form method="post" action="{{ url_for('subscribers.import_csv') }}" enctype="multipart/form-data" class="stack-form">
+      <div class="field">
+        <label for="csv-file">CSV file</label>
+        <input id="csv-file" type="file" name="file" accept=".csv,text/csv" required>
+      </div>
+      <button class="btn btn-ghost" type="submit">Import subscribers</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Mailing list <span class="count">{{ subscribers|length }}</span></h2>
+      <p class="muted">{{ subscribers|selectattr('active')|list|length }} active.</p>
+    </div>
+  </div>
+
+  {% if subscribers %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Email</th>
+          <th scope="col">Name</th>
+          <th scope="col">Status</th>
+          <th scope="col">Added</th>
+          <th scope="col" class="align-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for subscriber in subscribers %}
+        <tr>
+          <td>{{ subscriber.email }}</td>
+          <td>{{ subscriber.name or "—" }}</td>
+          <td>
+            {% if subscriber.active %}
+            <span class="badge badge-active">Active</span>
+            {% else %}
+            <span class="badge badge-unsubscribed">Unsubscribed</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ subscriber.created_at|datefmt }}</td>
+          <td class="align-right">
+            <form method="post" action="{{ url_for('subscribers.toggle', subscriber_id=subscriber.id) }}">
+              <button class="btn btn-small btn-ghost" type="submit">
+                {{ 'Deactivate' if subscriber.active else 'Reactivate' }}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-title">No subscribers yet.</p>
+    <p class="muted">Add a few test addresses, or load the demo data to get three seeded readers.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

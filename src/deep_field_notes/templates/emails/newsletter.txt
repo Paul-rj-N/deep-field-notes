@@ -1,0 +1,26 @@
+{{ config.name|upper }}
+{{ edition.title }}
+{{ date_label }} · {{ story_count }} stories
+
+{% if subscriber and subscriber.name %}Hello {{ subscriber.name }},
+{% endif %}
+{% if edition.hero_image_url %}IMAGE OF THE WEEK: {{ edition.hero_title }}
+{{ edition.hero_link }}
+{{ edition.hero_explanation }}
+
+{% endif %}{% for slug, label, articles in sections %}== {{ label }} ==
+
+{% for article in articles %}* {{ article.title }}
+  {{ article.source }}{% if article.published_at %} · {{ article.published_at|datefmt }}{% endif %}
+
+  {{ article.summary|glossify_text }}
+
+  Why it matters: {{ article.why_it_matters|glossify_text }}
+
+  {{ article.url }}
+
+{% endfor %}{% endfor %}--
+You are receiving this because you subscribed to {{ config.name }}.
+Unsubscribe: {{ unsubscribe_url }}
+
+{{ config.tagline }}

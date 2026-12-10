@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Settings &middot; {{ app_config.name }}{% endblock %}
+
+{% block content %}
+<section class="page-head compact">
+  <div class="page-head-copy">
+    <p class="eyebrow">Control room</p>
+    <h1>Settings, sources, and safety.</h1>
+    <p class="lede">Everything here is local. Secrets stay in <code>.env</code>; feeds and limits live in <code>config.yaml</code>.</p>
+  </div>
+</section>
+
+<div class="two-column">
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Email delivery</h2><p class="muted">SMTP is read from environment variables at startup.</p></div>
+    </div>
+    <dl class="detail-list">
+      <div><dt>Status</dt><dd>
+        {% if mail_configured %}
+        <span class="badge badge-active">SMTP configured</span>
+        {% else %}
+        <span class="badge badge-draft">Dry-run only</span>
+        {% endif %}
+      </dd></div>
+      <div><dt>SMTP host</dt><dd>{{ mail_host or "Not set" }}</dd></div>
+      <div><dt>From address</dt><dd>{{ mail_from or "Not set" }}</dd></div>
+      <div><dt>Dry run by default</dt><dd>{{ "Yes" if dry_run else "No" }}</dd></div>
+      <div><dt>Outbox</dt><dd><code>instance/outbox</code></dd></div>
+    </dl>
+    {% if not mail_configured %}
+    <p class="hint">Copy <code>.env.example</code> to <code>.env</code> and fill in <code>SMTP_HOST</code> and <code>EMAIL_FROM</code> to enable live sending. The app is fully usable without it.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Newsletter</h2><p class="muted">The shape of each edition.</p></div>
+    </div>
+    <dl class="detail-list">
+      <div><dt>Name</dt><dd>{{ config.name }}</dd></div>
+      <div><dt>Tagline</dt><dd>{{ config.tagline }}</dd></div>
+      <div><dt>Lookback</dt><dd>{{ config.newsletter.lookback_days }} days</dd></div>
+      <div><dt>Candidate pool</dt><dd>{{ config.newsletter.max_candidates }} stories</dd></div>
+      <div><dt>Pre-selected</dt><dd>{{ config.newsletter.default_selection }} stories</dd></div>
+      <div><dt>Summary length</dt><dd>{{ config.newsletter.summary_sentences }} sentences</dd></div>
+      <div><dt>Glossary</dt><dd>{{ glossary_count }} terms</dd></div>
+    </dl>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div><h2>Sources</h2><p class="muted">Verified RSS/Atom feeds from <code>config.yaml</code>.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">Source</th><th scope="col">Feed</th><th scope="col">Limit</th></tr>
+      </thead>
+      <tbody>
+        {% for source in config.sources %}
+        <tr>
+          <td>{{ source.name }}</td>
+          <td class="muted small">{{ source.url }}</td>
+          <td>{{ source.limit }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Hero image: NASA Image of the Day feed. All summaries and "why it matters" lines are generated locally.</p>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div><h2>Demo data</h2><p class="muted">Seed a complete draft edition and three subscribers without touching the network.</p></div>
+  </div>
+  <form method="post" action="{{ url_for('main.demo_seed') }}">
+    <button class="btn btn-primary" type="submit">Load a fresh demo edition</button>
+  </form>
+</section>
+{% endblock %}

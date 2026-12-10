@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Not found &middot; {{ app_config.name }}{% endblock %}
+{% block content %}
+<section class="center-card">
+  <div class="panel">
+    <p class="eyebrow">404</p>
+    <h1>That page drifted out of orbit.</h1>
+    <p class="muted">The link may be old, or the edition may have been removed.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Back to the dashboard</a>
+  </div>
+</section>
+{% endblock %}
