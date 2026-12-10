@@ -1,4 +1,0 @@
-$cli = "$env:LOCALAPPDATA\Programs\ai.opencode.desktop\resources\opencode-cli.exe"
-
-& $cli session import "C:\path\to\deep-field-notes-session.json" `
-  --directory "C:\path\to\AI Newsletter"
